@@ -1,0 +1,17 @@
+# Render Blueprint: one free Docker web service (API + React UI + synthetic database).
+# Without OPENAI_API_KEY the app answers from the verified query library (no LLM); with a key it uses the model.
+services:
+  - type: web
+    name: bankquery-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: LLM_PROVIDER
+        value: auto
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini

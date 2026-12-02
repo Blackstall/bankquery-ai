@@ -148,7 +148,7 @@ def _season(m: date) -> float:
 
 def _poisson(rng: random.Random, lam: float) -> int:
     if lam > 30:
-        return max(0, int(round(rng.gauss(lam, math.sqrt(lam)))))
+        return max(0, round(rng.gauss(lam, math.sqrt(lam))))
     k, p, limit = 0, 1.0, math.exp(-lam)
     while True:
         p *= rng.random()
@@ -215,7 +215,7 @@ def build(path: Path = config.DB_PATH, seed: int = config.SEED) -> dict:
     rows, n = [], 0
     type_names, type_w = [t[0] for t in TXN_TYPES], [t[2] for t in TXN_TYPES]
     tinfo = {t[0]: t for t in TXN_TYPES}
-    for aid, seg, ind, prod, cur, opened, status in acc_meta:
+    for aid, seg, ind, prod, _cur, opened, status in acc_meta:
         if prod == "Fixed Deposit":
             continue
         last = config.AS_OF

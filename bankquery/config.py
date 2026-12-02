@@ -30,6 +30,7 @@ OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
 OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
 OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "llama3.2:3b")
 LLM_TIMEOUT_S = float(os.environ.get("LLM_TIMEOUT_S", "60"))
+LLM_MAX_TOKENS = int(os.environ.get("LLM_MAX_TOKENS", "600"))
 FEW_SHOT_K = int(os.environ.get("BANKQUERY_FEW_SHOT_K", "3"))
 
 RATE_LIMIT_PER_MIN = int(os.environ.get("BANKQUERY_RATE_LIMIT", "30"))
