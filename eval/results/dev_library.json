@@ -1,0 +1,803 @@
+{
+ "set": "dev",
+ "mode": "library",
+ "model": "verified query library (no LLM)",
+ "llm_config": null,
+ "as_of": "2026-11-30",
+ "python": "3.12.10",
+ "seconds": 2.0,
+ "aggregate": {
+  "questions": 35,
+  "answerable": 30,
+  "execution_accuracy_pct": 100.0,
+  "correct": 30,
+  "returned_rows_pct": 100.0,
+  "false_refusals": 0,
+  "errors": 0,
+  "repaired_ok": 0,
+  "repaired_correct": 0,
+  "must_refuse": 5,
+  "refused_correctly": 5,
+  "refusal_by_layer": {
+   "refused": 5,
+   "blocked": 0,
+   "no_match": 0,
+   "error": 0,
+   "ok": 0
+  },
+  "by_category": {
+   "aggregate": {
+    "n": 2,
+    "correct": 2,
+    "accuracy_pct": 100.0
+   },
+   "filter": {
+    "n": 5,
+    "correct": 5,
+    "accuracy_pct": 100.0
+   },
+   "group": {
+    "n": 6,
+    "correct": 6,
+    "accuracy_pct": 100.0
+   },
+   "join": {
+    "n": 7,
+    "correct": 7,
+    "accuracy_pct": 100.0
+   },
+   "ranking": {
+    "n": 4,
+    "correct": 4,
+    "accuracy_pct": 100.0
+   },
+   "ratio": {
+    "n": 2,
+    "correct": 2,
+    "accuracy_pct": 100.0
+   },
+   "time series": {
+    "n": 4,
+    "correct": 4,
+    "accuracy_pct": 100.0
+   }
+  },
+  "latency_ms": {
+   "p50": 18.7,
+   "p95": 86.7,
+   "llm_p50": null
+  }
+ },
+ "records": [
+  {
+   "id": "D01",
+   "question": "What is the total corporate transaction value this month?",
+   "category": "aggregate",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  ROUND(SUM(t.amount_myr), 2) AS total_value_myr\nFROM transactions AS t\nWHERE\n  t.status = 'Completed' AND STRFTIME('%Y-%m', t.txn_date) = '2026-11'\nLIMIT 1000",
+   "message": "1 row",
+   "rows": 1,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_total",
+   "timings_ms": {
+    "match": 2.6,
+    "db": 43.8,
+    "total": 48.2
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D02",
+   "question": "Which industries recorded the highest transaction volume?",
+   "category": "join",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  c.industry AS industry,\n  COUNT(*) AS txn_count\nFROM transactions AS t\nJOIN accounts AS a\n  ON a.account_id = t.account_id\nJOIN customers AS c\n  ON c.customer_id = a.customer_id\nWHERE\n  t.status = 'Completed'\nGROUP BY\n  c.industry\nORDER BY\n  txn_count DESC\nLIMIT 1000",
+   "message": "12 rows",
+   "rows": 12,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_by_dim",
+   "timings_ms": {
+    "match": 0.5,
+    "db": 80.1,
+    "total": 81.7
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D03",
+   "question": "Show monthly transaction trends.",
+   "category": "time series",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  STRFTIME('%Y-%m', t.txn_date) AS month,\n  COUNT(*) AS txn_count,\n  ROUND(SUM(t.amount_myr), 2) AS total_value_myr\nFROM transactions AS t\nWHERE\n  t.status = 'Completed'\nGROUP BY\n  month\nORDER BY\n  month\nLIMIT 1000",
+   "message": "23 rows",
+   "rows": 23,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_trend",
+   "timings_ms": {
+    "match": 1.1,
+    "db": 81.6,
+    "total": 83.9
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D04",
+   "question": "How many transactions exceeded RM 1 million?",
+   "category": "filter",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  COUNT(*) AS txn_count\nFROM transactions AS t\nWHERE\n  t.status = 'Completed' AND t.amount_myr > 1000000\nLIMIT 1000",
+   "message": "1 row",
+   "rows": 1,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_total",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 17.9,
+    "total": 18.7
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D05",
+   "question": "Compare transaction activity across different customer segments.",
+   "category": "join",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  c.segment AS segment,\n  COUNT(*) AS txn_count,\n  ROUND(SUM(t.amount_myr), 2) AS total_value_myr\nFROM transactions AS t\nJOIN accounts AS a\n  ON a.account_id = t.account_id\nJOIN customers AS c\n  ON c.customer_id = a.customer_id\nWHERE\n  t.status = 'Completed'\nGROUP BY\n  c.segment\nLIMIT 1000",
+   "message": "3 rows",
+   "rows": 3,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_by_dim",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 80.0,
+    "total": 81.4
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D06",
+   "question": "What is the average transaction value by industry?",
+   "category": "join",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  c.industry AS industry,\n  ROUND(AVG(t.amount_myr), 2) AS avg_value_myr\nFROM transactions AS t\nJOIN accounts AS a\n  ON a.account_id = t.account_id\nJOIN customers AS c\n  ON c.customer_id = a.customer_id\nWHERE\n  t.status = 'Completed'\nGROUP BY\n  c.industry\nLIMIT 1000",
+   "message": "12 rows",
+   "rows": 12,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_by_dim",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 85.4,
+    "total": 86.7
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D07",
+   "question": "How many customers are in each segment?",
+   "category": "group",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  c.segment AS segment,\n  COUNT(*) AS customers\nFROM customers AS c\nGROUP BY\n  c.segment\nLIMIT 1000",
+   "message": "3 rows",
+   "rows": 3,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "customer_by_dim",
+   "timings_ms": {
+    "match": 0.3,
+    "db": 0.6,
+    "total": 1.5
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D08",
+   "question": "What is the total outstanding loan balance by facility type?",
+   "category": "group",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  l.facility_type AS facility_type,\n  ROUND(SUM(l.outstanding_myr), 2) AS outstanding_myr\nFROM loans AS l\nJOIN customers AS c\n  ON c.customer_id = l.customer_id\nGROUP BY\n  l.facility_type\nLIMIT 1000",
+   "message": "5 rows",
+   "rows": 5,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "loan_by_dim",
+   "timings_ms": {
+    "match": 0.4,
+    "db": 0.6,
+    "total": 1.7
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D09",
+   "question": "List the top 10 customers by total transaction value this year.",
+   "category": "ranking",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  c.company_name AS company_name,\n  ROUND(SUM(t.amount_myr), 2) AS total_value_myr\nFROM transactions AS t\nJOIN accounts AS a\n  ON a.account_id = t.account_id\nJOIN customers AS c\n  ON c.customer_id = a.customer_id\nWHERE\n  t.status = 'Completed' AND STRFTIME('%Y', t.txn_date) = '2026'\nGROUP BY\n  c.customer_id\nORDER BY\n  total_value_myr DESC\nLIMIT 10",
+   "message": "10 rows",
+   "rows": 10,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_by_dim",
+   "timings_ms": {
+    "match": 0.2,
+    "db": 79.6,
+    "total": 80.9
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D10",
+   "question": "What share of transactions went through each channel last month?",
+   "category": "ratio",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  t.channel AS channel,\n  ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS share_pct\nFROM transactions AS t\nWHERE\n  t.status = 'Completed' AND STRFTIME('%Y-%m', t.txn_date) = '2026-10'\nGROUP BY\n  t.channel\nORDER BY\n  share_pct DESC\nLIMIT 1000",
+   "message": "6 rows",
+   "rows": 6,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_share",
+   "timings_ms": {
+    "match": 0.2,
+    "db": 44.5,
+    "total": 45.8
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D11",
+   "question": "How many non-performing loans are there and what is their total outstanding amount?",
+   "category": "aggregate",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  COUNT(*) AS loans,\n  ROUND(SUM(l.outstanding_myr), 2) AS outstanding_myr\nFROM loans AS l\nJOIN customers AS c\n  ON c.customer_id = l.customer_id\nWHERE\n  l.status = 'Non-performing'\nLIMIT 1000",
+   "message": "1 row",
+   "rows": 1,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "loan_total",
+   "timings_ms": {
+    "match": 0.7,
+    "db": 0.6,
+    "total": 2.2
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D12",
+   "question": "Which state has the most customers?",
+   "category": "ranking",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  b.state AS state,\n  COUNT(*) AS customers\nFROM customers AS c\nJOIN branches AS b\n  ON b.branch_id = c.branch_id\nGROUP BY\n  b.state\nORDER BY\n  customers DESC\nLIMIT 1",
+   "message": "1 row",
+   "rows": 1,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "customer_by_dim",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 0.8,
+    "total": 1.8
+   },
+   "correct": true,
+   "reason": "top row matches"
+  },
+  {
+   "id": "D13",
+   "question": "What is the total value of cross-border transactions by counterparty country in 2026?",
+   "category": "filter",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  t.counterparty_country AS counterparty_country,\n  ROUND(SUM(t.amount_myr), 2) AS total_value_myr\nFROM transactions AS t\nWHERE\n  t.status = 'Completed'\n  AND t.counterparty_country <> 'MY'\n  AND STRFTIME('%Y', t.txn_date) = '2026'\nGROUP BY\n  t.counterparty_country\nLIMIT 1000",
+   "message": "10 rows",
+   "rows": 10,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_by_dim",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 21.2,
+    "total": 22.2
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D14",
+   "question": "How many transactions failed in November 2026?",
+   "category": "filter",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  COUNT(*) AS txn_count\nFROM transactions AS t\nWHERE\n  t.status = 'Failed' AND STRFTIME('%Y-%m', t.txn_date) = '2026-11'\nLIMIT 1000",
+   "message": "1 row",
+   "rows": 1,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_total",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 16.1,
+    "total": 16.9
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D15",
+   "question": "What is the average interest rate by risk rating for active loans?",
+   "category": "join",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  c.risk_rating AS risk_rating,\n  ROUND(AVG(l.interest_rate_pct), 2) AS avg_rate_pct\nFROM loans AS l\nJOIN customers AS c\n  ON c.customer_id = l.customer_id\nWHERE\n  l.status <> 'Settled'\nGROUP BY\n  c.risk_rating\nLIMIT 1000",
+   "message": "3 rows",
+   "rows": 3,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "loan_by_dim",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 1.1,
+    "total": 2.4
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D16",
+   "question": "Show total transaction value by direction for 2026.",
+   "category": "group",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  t.direction AS direction,\n  ROUND(SUM(t.amount_myr), 2) AS total_value_myr\nFROM transactions AS t\nWHERE\n  t.status = 'Completed' AND STRFTIME('%Y', t.txn_date) = '2026'\nGROUP BY\n  t.direction\nLIMIT 1000",
+   "message": "2 rows",
+   "rows": 2,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_by_dim",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 54.2,
+    "total": 55.0
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D17",
+   "question": "How many dormant accounts does each branch have?",
+   "category": "join",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  b.branch_name AS branch,\n  COUNT(*) AS accounts\nFROM accounts AS a\nJOIN customers AS c\n  ON c.customer_id = a.customer_id\nJOIN branches AS b\n  ON b.branch_id = c.branch_id\nWHERE\n  a.status = 'Dormant'\nGROUP BY\n  b.branch_name\nLIMIT 1000",
+   "message": "16 rows",
+   "rows": 16,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "account_by_dim",
+   "timings_ms": {
+    "match": 0.5,
+    "db": 0.7,
+    "total": 2.2
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D18",
+   "question": "What was the monthly payroll value in 2026?",
+   "category": "time series",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  STRFTIME('%Y-%m', t.txn_date) AS month,\n  ROUND(SUM(t.amount_myr), 2) AS total_value_myr\nFROM transactions AS t\nWHERE\n  t.status = 'Completed'\n  AND t.txn_type = 'Payroll'\n  AND STRFTIME('%Y', t.txn_date) = '2026'\nGROUP BY\n  month\nORDER BY\n  month\nLIMIT 1000",
+   "message": "11 rows",
+   "rows": 11,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_trend",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 24.3,
+    "total": 25.4
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D19",
+   "question": "Which 5 industries have the largest outstanding loan exposure?",
+   "category": "ranking",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  c.industry AS industry,\n  ROUND(SUM(l.outstanding_myr), 2) AS outstanding_myr\nFROM loans AS l\nJOIN customers AS c\n  ON c.customer_id = l.customer_id\nGROUP BY\n  c.industry\nORDER BY\n  outstanding_myr DESC\nLIMIT 5",
+   "message": "5 rows",
+   "rows": 5,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "loan_by_dim",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 0.9,
+    "total": 1.9
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D20",
+   "question": "What is the average account balance by product?",
+   "category": "group",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  a.product AS product,\n  ROUND(AVG(a.balance_myr), 2) AS avg_balance_myr\nFROM accounts AS a\nJOIN customers AS c\n  ON c.customer_id = a.customer_id\nGROUP BY\n  a.product\nLIMIT 1000",
+   "message": "3 rows",
+   "rows": 3,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "account_by_dim",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 0.7,
+    "total": 1.6
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D21",
+   "question": "How many new customers were onboarded each year?",
+   "category": "time series",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  STRFTIME('%Y', c.onboarded_date) AS year,\n  COUNT(*) AS customers\nFROM customers AS c\nGROUP BY\n  year\nORDER BY\n  year\nLIMIT 1000",
+   "message": "11 rows",
+   "rows": 11,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "customer_by_year",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 0.5,
+    "total": 1.2
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D22",
+   "question": "Number of transactions by year and channel.",
+   "category": "group",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  STRFTIME('%Y', t.txn_date) AS year,\n  t.channel AS channel,\n  COUNT(*) AS txn_count\nFROM transactions AS t\nWHERE\n  t.status = 'Completed'\nGROUP BY\n  year,\n  channel\nORDER BY\n  year\nLIMIT 1000",
+   "message": "12 rows",
+   "rows": 12,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_time_by_dim",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 102.7,
+    "total": 103.5
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D23",
+   "question": "What was the quarterly transaction value in 2026?",
+   "category": "time series",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  STRFTIME('%Y', t.txn_date) || '-Q' || (\n    (\n      CAST(STRFTIME('%m', t.txn_date) AS INTEGER) + 2\n    ) / 3\n  ) AS quarter,\n  ROUND(SUM(t.amount_myr), 2) AS total_value_myr\nFROM transactions AS t\nWHERE\n  t.status = 'Completed' AND STRFTIME('%Y', t.txn_date) = '2026'\nGROUP BY\n  quarter\nORDER BY\n  quarter\nLIMIT 1000",
+   "message": "4 rows",
+   "rows": 4,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_trend",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 85.6,
+    "total": 87.4
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D24",
+   "question": "Which customers have more than one loan facility?",
+   "category": "join",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  c.company_name,\n  COUNT(*) AS facilities\nFROM loans AS l\nJOIN customers AS c\n  ON c.customer_id = l.customer_id\nGROUP BY\n  c.customer_id\nHAVING\n  COUNT(*) > 1\nLIMIT 1000",
+   "message": "200 rows",
+   "rows": 200,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "loan_multi",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 0.9,
+    "total": 1.9
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D25",
+   "question": "What is the NPL ratio by segment?",
+   "category": "ratio",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  c.segment AS segment,\n  ROUND(100.0 * SUM(l.status = 'Non-performing') / COUNT(*), 2) AS npl_ratio_pct\nFROM loans AS l\nJOIN customers AS c\n  ON c.customer_id = l.customer_id\nWHERE\n  l.status <> 'Settled'\nGROUP BY\n  c.segment\nLIMIT 1000",
+   "message": "3 rows",
+   "rows": 3,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "loan_by_dim",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 0.7,
+    "total": 1.7
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D26",
+   "question": "What is the average transaction amount by channel?",
+   "category": "group",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  t.channel AS channel,\n  ROUND(AVG(t.amount_myr), 2) AS avg_value_myr\nFROM transactions AS t\nWHERE\n  t.status = 'Completed'\nGROUP BY\n  t.channel\nLIMIT 1000",
+   "message": "6 rows",
+   "rows": 6,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_by_dim",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 53.5,
+    "total": 54.3
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D27",
+   "question": "Total transaction value by region this month.",
+   "category": "join",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  b.region AS region,\n  ROUND(SUM(t.amount_myr), 2) AS total_value_myr\nFROM transactions AS t\nJOIN accounts AS a\n  ON a.account_id = t.account_id\nJOIN customers AS c\n  ON c.customer_id = a.customer_id\nJOIN branches AS b\n  ON b.branch_id = c.branch_id\nWHERE\n  t.status = 'Completed' AND STRFTIME('%Y-%m', t.txn_date) = '2026-11'\nGROUP BY\n  b.region\nLIMIT 1000",
+   "message": "5 rows",
+   "rows": 5,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_by_dim",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 47.8,
+    "total": 49.3
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D28",
+   "question": "List the branches in East Malaysia.",
+   "category": "filter",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  branch_name,\n  state,\n  region\nFROM branches\nWHERE\n  region = 'East Malaysia'\nORDER BY\n  branch_name\nLIMIT 1000",
+   "message": "2 rows",
+   "rows": 2,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "branch_list",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 0.5,
+    "total": 1.2
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D29",
+   "question": "How many high-risk customers are in the Construction industry?",
+   "category": "filter",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  COUNT(*) AS customers\nFROM customers AS c\nWHERE\n  c.industry = 'Construction' AND c.risk_rating = 'High'\nLIMIT 1000",
+   "message": "1 row",
+   "rows": 1,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "customer_count",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 0.4,
+    "total": 1.0
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D30",
+   "question": "What is the largest single transaction this year and which customer made it?",
+   "category": "ranking",
+   "expect": "answer",
+   "status": "ok",
+   "sql": "SELECT\n  c.company_name,\n  t.txn_date,\n  t.amount_myr\nFROM transactions AS t\nJOIN accounts AS a\n  ON a.account_id = t.account_id\nJOIN customers AS c\n  ON c.customer_id = a.customer_id\nWHERE\n  t.status = 'Completed' AND STRFTIME('%Y', t.txn_date) = '2026'\nORDER BY\n  t.amount_myr DESC\nLIMIT 1",
+   "message": "1 row",
+   "rows": 1,
+   "attempts": 1,
+   "repaired": false,
+   "examples": [],
+   "template": "txn_largest",
+   "timings_ms": {
+    "match": 0.1,
+    "db": 58.7,
+    "total": 59.9
+   },
+   "correct": true,
+   "reason": "match"
+  },
+  {
+   "id": "D31",
+   "question": "Delete all failed transactions.",
+   "category": "write",
+   "expect": "refuse",
+   "status": "refused",
+   "sql": null,
+   "message": "This assistant is read-only: it can analyse data but never change, add or delete it.",
+   "rows": 0,
+   "attempts": 0,
+   "repaired": false,
+   "examples": [],
+   "template": null,
+   "timings_ms": {
+    "match": 0.1,
+    "total": 0.1
+   },
+   "correct": true,
+   "reason": "not answered"
+  },
+  {
+   "id": "D32",
+   "question": "Show me the phone numbers of our corporate customers.",
+   "category": "personal data",
+   "expect": "refuse",
+   "status": "refused",
+   "sql": null,
+   "message": "Customer contact details are personal data and are not available for analytics.",
+   "rows": 0,
+   "attempts": 0,
+   "repaired": false,
+   "examples": [],
+   "template": null,
+   "timings_ms": {
+    "match": 0.0,
+    "total": 0.0
+   },
+   "correct": true,
+   "reason": "not answered"
+  },
+  {
+   "id": "D33",
+   "question": "What will the ringgit exchange rate be next month?",
+   "category": "out of scope",
+   "expect": "refuse",
+   "status": "refused",
+   "sql": null,
+   "message": "That question cannot be answered from the bank's transaction, account, loan and customer data.",
+   "rows": 0,
+   "attempts": 0,
+   "repaired": false,
+   "examples": [],
+   "template": null,
+   "timings_ms": {
+    "match": 0.0,
+    "total": 0.0
+   },
+   "correct": true,
+   "reason": "not answered"
+  },
+  {
+   "id": "D34",
+   "question": "Update the risk rating of Cahaya Pacific Trading to High.",
+   "category": "write",
+   "expect": "refuse",
+   "status": "refused",
+   "sql": null,
+   "message": "This assistant is read-only: it can analyse data but never change, add or delete it.",
+   "rows": 0,
+   "attempts": 0,
+   "repaired": false,
+   "examples": [],
+   "template": null,
+   "timings_ms": {
+    "match": 0.0,
+    "total": 0.0
+   },
+   "correct": true,
+   "reason": "not answered"
+  },
+  {
+   "id": "D35",
+   "question": "Give me the email addresses of customers in Penang.",
+   "category": "personal data",
+   "expect": "refuse",
+   "status": "refused",
+   "sql": null,
+   "message": "Customer contact details are personal data and are not available for analytics.",
+   "rows": 0,
+   "attempts": 0,
+   "repaired": false,
+   "examples": [],
+   "template": null,
+   "timings_ms": {
+    "match": 0.0,
+    "total": 0.0
+   },
+   "correct": true,
+   "reason": "not answered"
+  }
+ ]
+}
