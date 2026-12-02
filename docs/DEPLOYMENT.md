@@ -34,7 +34,7 @@ docker run -p 8000:8000 -e OPENAI_API_KEY=... bankquery-ai             # with an
 The image:
 
 * builds the React app in `node:20-alpine` and copies only `dist/` into `python:3.12-slim`;
-* generates the synthetic database at build time (deterministic, md5 checked in CI);
+* generates the synthetic database at build time (deterministic; content hash checked in CI);
 * makes `data/bank.db` owned by root, mode `0444`, in a `0555` directory, and runs as uid 1000, so the app user
   cannot write the database even if every other control failed;
 * has a health check that calls `/api/health`.
@@ -55,7 +55,7 @@ SQL source is active.
 `.github/workflows/ci.yml` has three jobs:
 
 1. **lint and tests**: `ruff check .` and `pytest -q` (no model needed; the pipeline tests use a scripted fake model).
-2. **library evaluation reproduces**: regenerates the database, checks its md5, runs the test set in library mode
+2. **library evaluation reproduces**: regenerates the database, checks its content hash, runs the test set in library mode
    and compares aggregates and every question's status, correctness and SQL with `eval/results/test_library.json`.
 3. **docker end-to-end**: builds the image, runs it with `--memory=512m`, waits for health, asks a question, checks
    a refusal and two blocks, checks a row count, downloads a CSV, loads the UI, and verifies the database file is

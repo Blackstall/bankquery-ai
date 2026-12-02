@@ -31,8 +31,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m bankquery.data_gen
-      - name: Database is byte-identical to the one the results were measured on
-        run: python -c "import hashlib;h=hashlib.md5(open('data/bank.db','rb').read()).hexdigest();print(h);assert h=='cfc8bc2cb310f6670dd68b90799af395'"
+      - name: Database content is identical to the one the results were measured on
+        run: test "$(python -m bankquery.data_gen --hash)" = "9c4f17495e8fccc9a5d08fa4745fe7e5790366e07bb8f33b5876c183f8e13e0c"
       - run: python eval/run_eval.py --set test --mode library --out-dir /tmp/fresh
         env:
           LLM_PROVIDER: none

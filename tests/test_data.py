@@ -8,7 +8,9 @@ def test_generation_is_deterministic(tmp_path):
     a, b = tmp_path / "a.db", tmp_path / "b.db"
     data_gen.build(a)
     data_gen.build(b)
-    assert hashlib.md5(a.read_bytes()).hexdigest() == hashlib.md5(b.read_bytes()).hexdigest()
+    assert hashlib.md5(a.read_bytes()).hexdigest() == hashlib.md5(b.read_bytes()).hexdigest()  # same SQLite build
+    # across platforms only the data is guaranteed identical; this is the hash the committed results were measured on
+    assert data_gen.content_hash(a) == "9c4f17495e8fccc9a5d08fa4745fe7e5790366e07bb8f33b5876c183f8e13e0c"
 
 
 def test_shape_and_integrity():

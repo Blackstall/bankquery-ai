@@ -18,7 +18,7 @@ a chart and a downloadable table. This document explains how a question becomes 
 
 | Path | Role |
 |---|---|
-| `bankquery/data_gen.py` | Deterministic synthetic bank (Python `random`, seed 2026): 16 branches, 800 business customers, 1,333 accounts, 191,422 transactions (Jan 2025 – Nov 2026), 790 loans, and a restricted `customer_contacts` table. Same bytes on every platform (md5 checked in CI). |
+| `bankquery/data_gen.py` | Deterministic synthetic bank (Python `random`, seed 2026): 16 branches, 800 business customers, 1,333 accounts, 191,422 transactions (Jan 2025 – Nov 2026), 790 loans, and a restricted `customer_contacts` table. Identical data on every platform (a SHA-256 over all table rows is checked in CI; the file bytes differ by SQLite version). |
 | `bankquery/schema.py` | Single source of truth for what may be queried: tables, columns, descriptions, allowed category values, join paths, business glossary. Generates the prompt schema and the validator's allow-lists. |
 | `bankquery/guard.py` | The SQL validator (see below). |
 | `bankquery/db.py` | Read-only executor: SQLAlchemy engine over a `mode=ro` SQLite URI, `PRAGMA query_only`, SQLite authorizer, progress-handler timeout, row cap. |

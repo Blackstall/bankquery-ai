@@ -1,7 +1,7 @@
 # Evaluation
 
 All numbers in this document were produced by `eval/run_eval.py` on this repository's synthetic database
-(md5 `cfc8bc2cb310f6670dd68b90799af395`, as of 2026-11-30). Result files are committed in `eval/results/`.
+(content SHA-256 `9c4f17495e8fccc9…` from `python -m bankquery.data_gen --hash`, as of 2026-11-30). Result files are committed in `eval/results/`.
 
 ## Protocol
 
@@ -140,7 +140,7 @@ By category (correct / questions):
 ## Reproducing
 
 ```bash
-python -m bankquery.data_gen                         # md5 cfc8bc2cb310f6670dd68b90799af395
+python -m bankquery.data_gen                         && python -m bankquery.data_gen --hash   # 9c4f17495e8fccc9a5d08fa4745fe7e5790366e07bb8f33b5876c183f8e13e0c
 LLM_PROVIDER=none python eval/run_eval.py --set test --mode library --out-dir /tmp/x
 python scripts/compare_eval.py eval/results/test_library.json /tmp/x/test_library.json
 ollama pull llama3.2:3b && python eval/run_eval.py --set test --mode llm --out-dir /tmp/x

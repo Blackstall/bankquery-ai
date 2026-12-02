@@ -286,8 +286,29 @@ def build(path: Path = config.DB_PATH, seed: int = config.SEED) -> dict:
     return counts
 
 
+def content_hash(path: Path = config.DB_PATH) -> str:
+    """SHA-256 over every table's rows in primary-key order. The file itself is not byte-identical across
+    platforms (SQLite writes its own version into the header), but the data must be."""
+    import hashlib
+
+    h = hashlib.sha256()
+    con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    tables = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")]
+    for t in tables:
+        h.update(t.encode())
+        for row in con.execute(f"SELECT * FROM {t} ORDER BY 1"):
+            h.update(repr(row).encode())
+    con.close()
+    return h.hexdigest()
+
+
 if __name__ == "__main__":
+    import sys
     import time
 
-    t = time.time()
-    print(build(), f"{time.time() - t:.1f}s ->", config.DB_PATH)
+    if "--hash" in sys.argv:
+        print(content_hash())
+    else:
+        t = time.time()
+        print(build(), f"{time.time() - t:.1f}s ->", config.DB_PATH)
+        print("content sha256:", content_hash())

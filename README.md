@@ -89,7 +89,7 @@ but covers common question shapes only. Locally, the full app with a local model
 | Feature | Details |
 |---|---|
 | Natural-language query interface | Free-text questions up to 500 characters, suggested example questions, mode switch (auto / language model / verified library) |
-| Synthetic banking database | 6 tables in SQLite, generated deterministically (seed 2026, byte-identical on every platform) |
+| Synthetic banking database | 6 tables in SQLite, generated deterministically (seed 2026; identical data on every platform, content hash checked in CI) |
 | Schema awareness | Prompt built from one schema definition: `CREATE TABLE` lines with column descriptions, allowed values and join paths, plus a business glossary |
 | AI-generated SQL | LangChain `ChatOpenAI` client (Ollama or OpenAI-compatible), structured output `{sql, explanation}` via JSON schema, 3 BM25-retrieved examples |
 | SQL validation | sqlglot AST checks: single statement, read-only, allowed tables, known columns, join keys, safe functions, row limit |
@@ -332,7 +332,7 @@ On the dev set the library scores 100% (it was built on it) and the model 56.7% 
   resets on restart.
 * **Docker.** Multi-stage build: Node builds the React app; `python:3.12-slim` runs the API and serves the build. The
   database is generated at build time, owned by root and read-only for the non-root app user.
-* **CI** (GitHub Actions): ruff and pytest; regenerate the database, check its md5 and reproduce the committed
+* **CI** (GitHub Actions): ruff and pytest; regenerate the database, check its content hash and reproduce the committed
   library-mode test results exactly; build the image, run it with 512 MB, and smoke-test ask / refuse / block / CSV
   and that the database file is not writable.
 
