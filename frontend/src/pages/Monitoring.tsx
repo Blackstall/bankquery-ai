@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api, STATUS_LABEL, type HistoryRow, type Stats } from "../api";
 
-const STATUS_COLOR: Record<string, string> = { ok: "#1c7a4c", refused: "#c77d14", blocked: "#a8261d", error: "#7a1d17", no_match: "#8a94a3" };
+const STATUS_COLOR: Record<string, string> = { ok: "#2F6B4F", refused: "#B07A2A", blocked: "#9B2C2C", error: "#6E2420", no_match: "#8A929B" };
 
 export function Monitoring() {
   const [s, setS] = useState<Stats | null>(null);
@@ -66,7 +66,7 @@ export function Monitoring() {
                   <Tooltip />
                   <Bar dataKey="v" name="queries" radius={[0, 3, 3, 0]}>
                     {statusData.map((d) => (
-                      <Cell key={d.k} fill={STATUS_COLOR[d.k] ?? "#2557b8"} />
+                      <Cell key={d.k} fill={STATUS_COLOR[d.k] ?? "#254A78"} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -122,7 +122,7 @@ export function Monitoring() {
                   <tr key={r.id}>
                     <td style={{ width: "40%" }}>{r.question}</td>
                     <td>
-                      <span className="tag" style={{ background: "#f3f4f6", color: STATUS_COLOR[r.status] }}>
+                      <span className="tag" style={{ background: "#EBECEE", color: STATUS_COLOR[r.status] }}>
                         {STATUS_LABEL[r.status]}
                       </span>
                     </td>

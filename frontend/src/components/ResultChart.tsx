@@ -13,9 +13,10 @@ import {
 import { compact, fmt, type Cell, type Chart } from "../api";
 
 // Categorical palette: distinguishable in order, readable on white.
-export const PALETTE = ["#2557b8", "#1c8a7a", "#c77d14", "#7a4fc4", "#c2410c", "#4b6584", "#0e7490", "#9a3d6e"];
+export const PALETTE = ["#254A78", "#7C93B2", "#252B33", "#B07A2A", "#4F6F5F", "#A9B1BA", "#8C4A3C", "#5C5680"];
 
 const label = (c: string) => c.replace(/_/g, " ");
+const legendText = (c: string) => <span style={{ color: "#252B33" }}>{label(c)}</span>;
 
 type Props = { columns: string[]; rows: Cell[][]; chart: Chart };
 
@@ -40,7 +41,7 @@ export function ResultChart({ columns, rows, chart }: Props) {
     );
   }
 
-  const tick = { fontSize: 11.5, fill: "#5f6b7a" };
+  const tick = { fontSize: 11.5, fill: "#5B636D" };
   const tip = (v: number, name: string) => [fmt(v, name), label(name)];
 
   if (chart.type === "grouped") {
@@ -60,11 +61,11 @@ export function ResultChart({ columns, rows, chart }: Props) {
       <div className="chart-box" role="img" aria-label={`${label(yName)} by ${label(columns[chart.x])} and ${label(columns[chart.series])}`}>
         <ResponsiveContainer width="100%" height="100%">
           <Wrap data={data} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
-            <CartesianGrid stroke="#eef0f3" vertical={false} />
+            <CartesianGrid stroke="#E6E8EB" vertical={false} />
             <XAxis dataKey="x" tick={tick} />
             <YAxis tick={tick} tickFormatter={compact} width={64} />
             <Tooltip formatter={(v: number) => fmt(v, yName)} />
-            <Legend wrapperStyle={{ fontSize: 12 }} />
+            <Legend wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
             {keys.map((k, i) =>
               chart.line ? (
                 <Line key={k} dataKey={k} stroke={PALETTE[i % PALETTE.length]} strokeWidth={2} dot={false} />
@@ -94,12 +95,12 @@ export function ResultChart({ columns, rows, chart }: Props) {
       <div className="chart-box" role="img" aria-label={`${shown.map(label).join(" and ")} over ${label(columns[chart.x])}`}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: dual ? 8 : 16, bottom: 8, left: 8 }}>
-            <CartesianGrid stroke="#eef0f3" vertical={false} />
+            <CartesianGrid stroke="#E6E8EB" vertical={false} />
             <XAxis dataKey="x" tick={tick} minTickGap={16} />
             <YAxis yAxisId="a" tick={tick} tickFormatter={compact} width={64} />
             {dual && <YAxis yAxisId="b" orientation="right" tick={tick} tickFormatter={compact} width={64} />}
             <Tooltip formatter={tip} />
-            {shown.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} formatter={label} />}
+            {shown.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} formatter={legendText} />}
             {shown.map((k, i) => (
               <Line key={k} yAxisId={dual && i === 1 ? "b" : "a"} dataKey={k} stroke={PALETTE[i]} strokeWidth={2} dot={data.length <= 24} />
             ))}
@@ -116,7 +117,7 @@ export function ResultChart({ columns, rows, chart }: Props) {
     <div className="chart-box" style={{ height: h }} role="img" aria-label={`${shown.map(label).join(" and ")} by ${label(columns[chart.x])}`}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} layout={horizontal ? "vertical" : "horizontal"} margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
-          <CartesianGrid stroke="#eef0f3" horizontal={!horizontal} vertical={horizontal} />
+          <CartesianGrid stroke="#E6E8EB" horizontal={!horizontal} vertical={horizontal} />
           {horizontal ? (
             <>
               <YAxis type="category" dataKey="x" tick={tick} width={150} interval={0} />
@@ -130,8 +131,8 @@ export function ResultChart({ columns, rows, chart }: Props) {
               {dual && <YAxis yAxisId="b" orientation="right" tick={tick} tickFormatter={compact} width={64} />}
             </>
           )}
-          <Tooltip formatter={tip} cursor={{ fill: "#f3f5f8" }} />
-          {shown.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} formatter={label} />}
+          <Tooltip formatter={tip} cursor={{ fill: "#F1F4F9" }} />
+          {shown.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} formatter={legendText} />}
           {shown.map((k, i) => (
             <Bar
               key={k}
